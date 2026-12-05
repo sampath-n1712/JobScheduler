@@ -5,6 +5,7 @@ import org.example.domain.Job;
 import org.example.domain.JobStatus;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
