@@ -1,5 +1,6 @@
 package org.example.Contracts.Interface;
 
+@FunctionalInterface
 public interface JobRunner {
-    public void run(String payload);
+    void run(String payload) throws InterruptedException;
 }

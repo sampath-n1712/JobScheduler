@@ -1,12 +1,9 @@
 package org.example.domain;
 
-import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.List;
 
-import static java.lang.constant.ConstantDescs.NULL;
 import static org.example.domain.JobStatus.*;
-
 
 public class Job {
     private String id;
@@ -14,7 +11,7 @@ public class Job {
     private String jobType;
     private String payload;
     private int priority;
-    private Timestamp ScheduledTime;
+    private Timestamp scheduledTime;
     private AffinityType preference;
     private JobStatus status;
     private List<Job> dependentJobs;
@@ -44,4 +41,7 @@ public class Job {
         return this.status;
     }
 
+    public Timestamp getScheduledTime(){ return this.scheduledTime; }
+
+    public int getPriority(){ return this.priority; }
 }
