@@ -1,5 +1,7 @@
 package org.example.Contracts.Interface;
 
+import org.example.domain.Job;
+
 import java.time.Instant;
 
 public interface DelayStore {
