@@ -1,10 +1,14 @@
 package org.example.domain;
 
+import lombok.Data;
+
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.List;
 
 import static org.example.domain.JobStatus.*;
 
+@Data
 public class Job {
     private String id;
     private String name;

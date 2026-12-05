@@ -3,6 +3,7 @@ package org.example.Contracts.Implementation;
 import org.example.Contracts.Interface.DelayStore;
 import org.example.domain.Job;
 import org.example.domain.JobStatus;
+import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.concurrent.locks.ReentrantLock;
 
+@Service
 public class MinHeapDelayStore implements DelayStore {
 
     private final PriorityQueue<Job> delayStore = new PriorityQueue<>(Comparator.comparing(Job::getScheduledTime)
