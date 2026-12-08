@@ -4,6 +4,7 @@ import org.example.Contracts.Interface.JobStore;
 import org.example.domain.Job;
 import org.example.domain.JobStatus;
 import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+@Service
 @Repository
 public class InMemoryJobStore implements JobStore {
     private final ConcurrentHashMap<String, Job> jobsById = new ConcurrentHashMap<>();
@@ -25,7 +27,10 @@ public class InMemoryJobStore implements JobStore {
         }
 
         if (job.getDependentJobs() != null && !job.getDependentJobs().isEmpty()) {
-            dependentsIndex.put(job.getId(), List.copyOf(job.getDependentJobs()));
+            dependentsIndex.put(job.getId(),
+                    job.getDependentJobs().stream()
+                            .map(Job::getId)
+                            .toList());
         }
     }
 
