@@ -1,7 +1,9 @@
 package org.example.Contracts.Implementation;
 
 import org.example.Contracts.Interface.JobRunner;
+import org.springframework.stereotype.Component;
 
+@Component("gpu")
 public class GpuJobRunner implements JobRunner {
     @Override
     public void run(String payload) {

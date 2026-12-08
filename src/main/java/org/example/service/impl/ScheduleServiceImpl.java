@@ -17,10 +17,13 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     public void scheduleJob(Job job){
-        if(!validatorService.validateChain(job)){
-            throw new IllegalStateException("The deps jobs failed");
-        }
-        else{
+        synchronized (job) {
+            if (job.getStatus() != org.example.domain.JobStatus.PENDING) {
+                return;
+            }
+            if (!validatorService.validateChain(job)) {
+                throw new IllegalStateException("Prerequisite jobs have not succeeded");
+            }
             delayStore.insertDelayedJob(job);
         }
     }

@@ -8,7 +8,9 @@ import org.example.service.ScheduleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class ScatterServiceImpl implements ScatterService {
@@ -20,20 +22,34 @@ public class ScatterServiceImpl implements ScatterService {
 
     @Override
     public void onJobComplete(Job job){
-        return;
-    }
-
-    //dfs method for jobs
-    private void dfs(Job job){
-
+        for (Job dependentJob : jobStore.findDependents(job.getId())) {
+            if (dependentJob.getStatus() == JobStatus.PENDING
+                    && dependentJob.getDependentJobs().stream()
+                    .allMatch(prerequisite -> prerequisite.getStatus() == JobStatus.SUCCEEDED)) {
+                scheduleService.scheduleJob(dependentJob);
+            }
+        }
     }
 
     @Override
     public void cascadeFailed(Job job){
-        List<Job> dependentJobs = jobStore.findDependents(job.getId());
+        ArrayDeque<Job> pending = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+        pending.add(job);
 
-        for(Job dependentJob: dependentJobs){
-            dependentJob.transitionTo(JobStatus.FAILED);
+        while (!pending.isEmpty()) {
+            Job failedJob = pending.removeFirst();
+            if (!visited.add(failedJob.getId())) {
+                continue;
+            }
+            for (Job dependentJob : jobStore.findDependents(failedJob.getId())) {
+                if (dependentJob.getStatus() == JobStatus.PENDING
+                        || dependentJob.getStatus() == JobStatus.SCHEDULED
+                        || dependentJob.getStatus() == JobStatus.RUNNING) {
+                    dependentJob.transitionTo(JobStatus.FAILED);
+                    pending.addLast(dependentJob);
+                }
+            }
         }
     }
 }

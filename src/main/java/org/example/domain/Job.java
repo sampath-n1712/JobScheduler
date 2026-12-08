@@ -16,28 +16,24 @@ public class Job {
     private int priority;
     private Timestamp scheduledTime;
     private AffinityType preference;
-    private JobStatus status;
+    private volatile JobStatus status;
     private List<Job> dependentJobs;
 
-    public void transitionTo(JobStatus jobstatus){
-        if(!isValidTransition(this.status, jobstatus)){
-            throw new IllegalStateException("Invalid transition " + this.status + " to " + jobstatus);
+    public synchronized void transitionTo(JobStatus nextStatus){
+        if(!isValidTransition(this.status, nextStatus)){
+            throw new IllegalStateException("Invalid transition " + this.status + " to " + nextStatus);
         }
 
-        this.status=jobstatus;
+        this.status=nextStatus;
     }
 
     private boolean isValidTransition(JobStatus cur, JobStatus jobStatus){
-        boolean isValid=false;
-
-        isValid = switch(cur){
-            case PENDING -> jobStatus == SCHEDULED;
-            case SCHEDULED -> jobStatus == RUNNING;
+        return switch(cur){
+            case PENDING -> jobStatus == SCHEDULED || jobStatus == FAILED;
+            case SCHEDULED -> jobStatus == RUNNING || jobStatus == FAILED;
             case RUNNING -> jobStatus == SUCCEEDED || jobStatus == FAILED;
-            default -> false;
+            case SUCCEEDED, FAILED -> false;
         };
-
-        return isValid;
     }
 
     public JobStatus getStatus(){

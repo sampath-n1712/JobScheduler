@@ -3,7 +3,6 @@ package org.example.Contracts.Implementation;
 import org.example.Contracts.Interface.TaskQueue;
 import org.example.domain.AffinityType;
 import org.example.domain.Job;
-import org.example.domain.JobStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -25,7 +24,6 @@ public class InMemoryTaskQueue implements TaskQueue {
 
     @Override
     public void enqueue(AffinityType affinity, Job job) {
-        job.transitionTo(JobStatus.PENDING);
         topicMap.get(affinity).add(job);
     }
 
