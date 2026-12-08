@@ -47,4 +47,12 @@ public class Job {
     public Timestamp getScheduledTime(){ return this.scheduledTime; }
 
     public int getPriority(){ return this.priority; }
+
+    public String getJobType(){ return this.jobType;}
+
+    public String getPayload(){ return this.payload;}
+
+    public String getId(){ return this.id; }
+
+    public List<Job> getDependentJobs(){ return this.dependentJobs; }
 }
